@@ -1,7 +1,9 @@
 import { CatalogItem, CartItem, CustomerRecord, OrderRecord } from '../types';
 
+const optAsset = (file: string) => `${import.meta.env.BASE_URL}assets/opt/${file}`;
+
 export const IMAGES = {
-  brandLogo: '/assets/opt/brand_logo.webp',
+  brandLogo: optAsset('brand_logo.webp'),
   heroFeast:
     'https://lh3.googleusercontent.com/aida/ALJJyrAb7xNmmMFTe4Hqygk3J_hWhGgrgIemqtfuQYlAZdKKMOwFsM3AcPaGCE9G7EdlU_P-fzwCVk3q8aJUKtiLxjAYY5eBOZhUnwrrjUDzlSnQxdYok7wnmk9nMQ5dvSn7AbgxixTTBCoiSHq4oBxsWgfnOHn64v5bcIaS2MV3ZU2IY85UCapziFOvGL_cd8iWmjLJMRINFF-Rq2kTdkrlQjN2__WaM7kuKdEqvgksPv59hry8qE8',
   dealZingerCombo:
@@ -20,13 +22,13 @@ export const IMAGES = {
     'https://lh3.googleusercontent.com/aida/ALJJyrCTj7joQNRbPBv8y6SgHzSREIn9YomiDldQHDlKApfuJghrBvmSB2Or9S3r25PhJONlzEqVfysyHY2Lk75M2IjukV2Z2bJ-yAt1AOtt_jVyOmIWvGUbrL_NFkcDaPPCdIe52dO_L_bLVfOtkWx27Pf04w1zY2cp3tXqxxu_IlLxgNPPjxVA7t7vnmBp7nsmXeO2J9jezAfB2e-ct7OVDTUCNuIFb7FhdOSUtNDxEtOxagYzUj23rsq7AK9S7fyDa9Ewav0',
   stuffedCrustPizza:
     'https://lh3.googleusercontent.com/aida/ALJJyrAKXQ6IQz8iQGh_Y4PReQx5CGQKXKD7EiO3TCHphq6Rkrfg4mccY1alpSnElqStZQDjoJuseQj2u5S-PFBmv8fLzQPv19U2GgO5Fa08ZLhet-sQE8SEAViZuUmQWmLvjzyAHNOFuhx_rkrtToKiSzHBB4J69DeNY0UJokBowRugLlXZw-YT8jEyBQoLXJydPV85Km94Co87DrETOA_NAnp_WcbsKNb21_1YaSffChc1kOzAQLEiDoRQ5n8tG09x93tLP0U',
-  shopFront: '/assets/opt/shop_front.webp',
-  deliveryRider: '/assets/opt/delivery_rider.webp',
-  dishesCollage: '/assets/opt/dishes_collage.webp',
-  menuFlyer: '/assets/opt/menu_flyer.webp',
-  pizzaFlyer: '/assets/opt/pizza_flyer.webp',
-  parathaRoll: '/assets/opt/item_paratha_roll.webp',
-  friedWings: '/assets/opt/item_fried_wings.webp',
+  shopFront: optAsset('shop_front.webp'),
+  deliveryRider: optAsset('delivery_rider.webp'),
+  dishesCollage: optAsset('dishes_collage.webp'),
+  menuFlyer: optAsset('menu_flyer.webp'),
+  pizzaFlyer: optAsset('pizza_flyer.webp'),
+  parathaRoll: optAsset('item_paratha_roll.webp'),
+  friedWings: optAsset('item_fried_wings.webp'),
 };
 
 export const HERO_SLIDES = [
