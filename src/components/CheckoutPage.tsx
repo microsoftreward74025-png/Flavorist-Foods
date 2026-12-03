@@ -4,6 +4,7 @@ import { CartItem, OrderRecord } from '../types';
 interface CheckoutPageProps {
   cart: CartItem[];
   promoApplied: boolean;
+  onBrowseMenu: () => void;
   onPlaceOrder: (orderInput: Omit<OrderRecord, 'id' | 'status' | 'createdAt'>) => void;
 }
 
@@ -12,6 +13,7 @@ const PAYMENT_OPTIONS = ['Cash on Delivery', 'Credit / Debit Card', 'Online Paym
 export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   cart,
   promoApplied,
+  onBrowseMenu,
   onPlaceOrder,
 }) => {
   const [mode, setMode] = useState<'delivery' | 'pickup'>('delivery');
@@ -29,6 +31,10 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (cart.length === 0) {
+      setFormError('Your cart is empty. Please add items before placing an order.');
+      return;
+    }
     if (!customerName.trim() || !phone.trim()) {
       setFormError('Please enter your name and phone number.');
       return;
@@ -39,7 +45,12 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
     }
     setFormError('');
     const itemsSummary = cart
-      .map((c) => `${c.qty}× ${c.name}${c.size ? ` (${c.size})` : ''}`)
+      .map(
+        (c) =>
+          `${c.qty}× ${c.name}${c.size ? ` (${c.size})` : ''}${
+            c.extras.length > 0 ? ` + ${c.extras.join(', ')}` : ''
+          }`
+      )
       .join(', ');
 
     onPlaceOrder({
@@ -52,10 +63,34 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       area,
       mode,
       paymentMethod,
-      itemsSummary: itemsSummary || 'Custom Order',
+      itemsSummary,
       total,
     });
   };
+
+  if (cart.length === 0) {
+    return (
+      <div className="page-enter py-gutter-md lg:py-section-sm">
+        <div className="max-w-3xl mx-auto px-page-margin lg:px-gutter-xl">
+          <div className="bg-surface text-on-surface rounded-xl p-gutter-lg lg:p-gutter-xl shadow-md text-center flex flex-col items-center gap-gutter-md">
+            <h1 className="font-headline text-headline-xl-mobile lg:text-headline-xl text-secondary uppercase">
+              Checkout
+            </h1>
+            <p className="font-body text-body-lg text-outline">
+              Your cart is empty. Add items from the menu to place an order.
+            </p>
+            <button
+              type="button"
+              onClick={onBrowseMenu}
+              className="btn-proto bg-primary text-on-primary font-label text-label-lg px-gutter-xl py-3 rounded-full shadow-md hover:bg-flame-yellow cursor-pointer"
+            >
+              Browse Menu
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-enter py-gutter-md lg:py-section-sm">
@@ -170,25 +205,33 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           {cart.length > 0 && (
             <div className="flex flex-col gap-1.5 border-b border-outline-subtle pb-3">
               {cart.map((item) => (
-                <div key={item.id} className="flex justify-between font-body text-body-md text-secondary">
+                <div key={item.id} className="flex justify-between gap-2 font-body text-body-md text-secondary">
                   <span>
                     {item.qty}× {item.name}
                     {item.size ? ` (${item.size})` : ''}
+                    {item.extras.length > 0 ? ` · + ${item.extras.join(', ')}` : ''}
                   </span>
-                  <span className="tabular-nums">Rs. {(item.price * item.qty).toLocaleString()}</span>
+                  <span className="tabular-nums shrink-0">Rs. {(item.price * item.qty).toLocaleString()}</span>
                 </div>
               ))}
             </div>
           )}
 
-          <div className="flex flex-col gap-1">
-            <div className="flex justify-between font-body text-body-md">
-              <span className="text-outline">Delivery Fee</span>
+          <div className="flex flex-col gap-1.5 font-body text-body-md">
+            <div className="flex justify-between">
+              <span className="text-outline">Subtotal</span>
+              <span className="tabular-nums text-secondary">Rs. {subtotal.toLocaleString()}</span>
+            </div>
+            {promoApplied && (
+              <div className="flex justify-between text-success">
+                <span>Promo (10%)</span>
+                <span className="tabular-nums">-Rs. {discount.toLocaleString()}</span>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <span className="text-outline">Delivery Fee (Free Home Delivery)</span>
               <strong className="text-success font-label">FREE</strong>
             </div>
-            <p className="font-body text-body-md text-secondary">
-              Free Home Delivery
-            </p>
           </div>
 
           <p className="font-body text-body-md text-outline border-t border-outline-subtle pt-2 flex justify-between items-center">

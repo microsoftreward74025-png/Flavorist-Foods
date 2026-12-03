@@ -72,6 +72,7 @@ export default function App() {
   const navigateCustomer = useCallback(
     (nextPage: CustomerPage, subcat?: FilterCategory) => {
       setInAdminMode(false);
+      setMobileMenuOpen(false);
       setPage(nextPage);
       if (nextPage === 'menu') {
         setMenuCategory(subcat ?? 'all');
@@ -86,6 +87,7 @@ export default function App() {
       const found = catalog.find((x) => x.name === itemName) ?? catalog[0];
       if (!found) return;
       setInAdminMode(false);
+      setMobileMenuOpen(false);
       setActiveProduct(found);
       setPage('product');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -154,7 +156,8 @@ export default function App() {
   ) => {
     setIsConfirmingOrder(true);
     window.setTimeout(() => {
-      const nextIdNum = 1048 + orders.length - 1;
+      const nextIdNum =
+        Math.max(1048, ...orders.map((o) => Number(o.id) || 1048)) + 1;
       const newOrder: OrderRecord = {
         ...orderInput,
         id: String(nextIdNum),
@@ -183,6 +186,8 @@ export default function App() {
         ];
       });
       setLatestOrder(newOrder);
+      setCart([]);
+      setPromoApplied(false);
       setIsConfirmingOrder(false);
       setPage('confirmation');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -219,11 +224,13 @@ export default function App() {
     );
   };
 
+  const resolvedActiveProduct =
+    catalog.find((x) => x.id === activeProduct.id) ?? catalog[0] ?? activeProduct;
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
   const activeNavKey =
     page === 'menu' && menuCategory === 'pizza'
       ? 'pizza'
-      : page === 'product' && activeProduct.isDeal
+      : page === 'product' && resolvedActiveProduct.isDeal
       ? 'deals'
       : page;
 
@@ -276,7 +283,7 @@ export default function App() {
 
             {page === 'product' && (
               <ProductDetailPage
-                product={activeProduct}
+                product={resolvedActiveProduct}
                 onBackToMenu={() => navigateCustomer('menu', menuCategory)}
                 onAddToCart={handleAddToCart}
               />
@@ -298,6 +305,7 @@ export default function App() {
               <CheckoutPage
                 cart={cart}
                 promoApplied={promoApplied}
+                onBrowseMenu={() => navigateCustomer('menu', 'all')}
                 onPlaceOrder={handlePlaceOrder}
               />
             )}

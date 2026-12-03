@@ -86,7 +86,10 @@ export const CartPage: React.FC<CartPageProps> = ({
                           </p>
                           <p className="font-body text-body-md text-outline">
                             {item.extras.length > 0 ? item.extras.join(', ') : 'Standard'} · Rs.{' '}
-                            {item.price.toLocaleString()}
+                            {item.price.toLocaleString()} × {item.qty} ={' '}
+                            <strong className="text-secondary tabular-nums">
+                              Rs. {(item.price * item.qty).toLocaleString()}
+                            </strong>
                           </p>
                         </div>
                       </div>

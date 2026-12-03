@@ -59,8 +59,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onToggleDealActive,
   onToast,
 }) => {
-  const [adminEmail, setAdminEmail] = useState('admin@flavorist.pk');
-  const [adminPassword, setAdminPassword] = useState('••••••••');
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [selectedOrder, setSelectedOrder] = useState<OrderRecord | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CatalogItem | null>(null);
@@ -178,15 +179,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   const dealItems = catalog.filter((item) => item.isDeal);
 
+  const editingItem = editingItemId
+    ? catalog.find((x) => x.id === editingItemId)
+    : undefined;
+  const isEditingDeal = Boolean(editingItem?.isDeal);
+  const isLoadedFries =
+    editingItem?.id === 'loaded-fries' || formName.trim().toLowerCase() === 'loaded fries';
+  const showThreeSizes = formCat === 'pizza' && !isEditingDeal;
+  const showTwoSizes = formCat === 'fried' && isLoadedFries;
+
   if (!isLoggedIn) {
+    const handleAdminSubmit = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (
+        adminEmail.trim().toLowerCase() === 'basitraaja52@gmail.com' &&
+        adminPassword === 'Flavoristlogin01!'
+      ) {
+        setLoginError('');
+        setAdminPassword('');
+        onLoginSuccess();
+        setActiveTab('dashboard');
+      } else {
+        setLoginError('Invalid email or password.');
+      }
+    };
+
     return (
       <section className="flex-1 flex items-center justify-center py-section px-page-margin lg:px-gutter-xl">
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            onLoginSuccess();
-            setActiveTab('dashboard');
-          }}
+          onSubmit={handleAdminSubmit}
           className="max-w-md w-full bg-surface text-on-surface rounded-xl p-gutter-lg lg:p-gutter-xl shadow-lg flex flex-col gap-gutter-md page-enter"
         >
           <div className="flex items-center justify-center gap-2">
@@ -204,19 +225,37 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           <input
-            type="text"
+            type="email"
             value={adminEmail}
-            onChange={(e) => setAdminEmail(e.target.value)}
+            onChange={(e) => {
+              setAdminEmail(e.target.value);
+              if (loginError) setLoginError('');
+            }}
+            placeholder="Admin Email"
             aria-label="Admin email"
+            autoComplete="username"
+            required
             className="rounded-lg border border-outline-subtle bg-surface-container/50 px-3 py-2.5 text-on-surface focus:outline-2 focus:outline-primary"
           />
           <input
             type="password"
             value={adminPassword}
-            onChange={(e) => setAdminPassword(e.target.value)}
+            onChange={(e) => {
+              setAdminPassword(e.target.value);
+              if (loginError) setLoginError('');
+            }}
+            placeholder="Password"
             aria-label="Admin password"
+            autoComplete="current-password"
+            required
             className="rounded-lg border border-outline-subtle bg-surface-container/50 px-3 py-2.5 text-on-surface focus:outline-2 focus:outline-primary"
           />
+
+          {loginError && (
+            <p role="alert" className="font-label text-label-sm text-error text-center">
+              {loginError}
+            </p>
+          )}
 
           <button
             type="submit"
@@ -536,7 +575,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <div>
                     <p className="font-title text-title-lg text-secondary">{deal.name}</p>
                     <p className="font-body text-body-md text-outline">
-                      {deal.desc} · Rs. {deal.prices.base ?? 550}
+                      {deal.desc} · {getAdminPriceSummary(deal)}
                     </p>
                   </div>
                   <button
@@ -612,7 +651,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             className="modal-pop bg-surface text-on-surface rounded-xl p-gutter-xl max-w-md w-full shadow-lg flex flex-col gap-gutter-sm"
           >
             <h2 id="edit-modal-title" className="font-headline text-headline-md text-secondary uppercase">
-              {editingItemId ? 'Edit Menu Item' : 'Add / Edit Menu Item'}
+              {editingItemId ? 'Edit Menu Item' : 'Add Menu Item'}
             </h2>
             <input
               type="text"
@@ -623,7 +662,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             />
             <select
               value={formCat}
-              onChange={(e) => setFormCat(e.target.value as CategoryId)}
+              onChange={(e) => {
+                const nextCat = e.target.value as CategoryId;
+                setFormCat(nextCat);
+                if (nextCat !== 'pizza') {
+                  setFormPriceM('');
+                  if (!isLoadedFries) setFormPriceL('');
+                }
+              }}
+              aria-label="Category"
               className="rounded-lg border border-outline-subtle bg-surface-container/50 px-3 py-2 text-on-surface focus:outline-2 focus:outline-primary"
             >
               <option value="pizza">Pizza</option>
@@ -644,29 +691,56 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               placeholder="Description"
               className="rounded-lg border border-outline-subtle bg-surface-container/50 px-3 py-2 text-on-surface focus:outline-2 focus:outline-primary"
             />
-            <div className="grid grid-cols-3 gap-2">
+            {showThreeSizes ? (
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="number"
+                  value={formPriceS}
+                  onChange={(e) => setFormPriceS(e.target.value)}
+                  placeholder="Small Rs."
+                  className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                />
+                <input
+                  type="number"
+                  value={formPriceM}
+                  onChange={(e) => setFormPriceM(e.target.value)}
+                  placeholder="Med Rs."
+                  className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                />
+                <input
+                  type="number"
+                  value={formPriceL}
+                  onChange={(e) => setFormPriceL(e.target.value)}
+                  placeholder="Large Rs."
+                  className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                />
+              </div>
+            ) : showTwoSizes ? (
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  value={formPriceS}
+                  onChange={(e) => setFormPriceS(e.target.value)}
+                  placeholder="Small Rs."
+                  className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                />
+                <input
+                  type="number"
+                  value={formPriceL}
+                  onChange={(e) => setFormPriceL(e.target.value)}
+                  placeholder="Large Rs."
+                  className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                />
+              </div>
+            ) : (
               <input
                 type="number"
                 value={formPriceS}
                 onChange={(e) => setFormPriceS(e.target.value)}
-                placeholder={formCat === 'pizza' ? 'Small Rs.' : 'Price Rs.'}
-                className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
+                placeholder="Price Rs."
+                className="rounded-lg border border-outline-subtle px-3 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
               />
-              <input
-                type="number"
-                value={formPriceM}
-                onChange={(e) => setFormPriceM(e.target.value)}
-                placeholder="Med Rs."
-                className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
-              />
-              <input
-                type="number"
-                value={formPriceL}
-                onChange={(e) => setFormPriceL(e.target.value)}
-                placeholder="Large Rs."
-                className="rounded-lg border border-outline-subtle px-2 py-1.5 text-on-surface focus:outline-2 focus:outline-primary"
-              />
-            </div>
+            )}
             <label className="flex items-center gap-2 font-body text-body-md text-secondary cursor-pointer">
               <input
                 type="checkbox"

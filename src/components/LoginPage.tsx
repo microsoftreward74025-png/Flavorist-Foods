@@ -27,10 +27,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           Customer Login
         </h1>
         <input
-          type="email"
+          type="text"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="Email or Phone"
+          aria-label="Email or Phone"
           className="rounded-lg border border-outline-subtle bg-surface-container/50 px-3 py-2.5 text-on-surface focus:outline-2 focus:outline-primary"
         />
         <input

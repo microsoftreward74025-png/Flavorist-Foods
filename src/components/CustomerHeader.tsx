@@ -156,7 +156,7 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
               onNavigate('menu', 'all');
               onToggleMobileMenu();
             }}
-            className={`text-left py-2 font-label text-label-lg ${
+            className={`text-left py-2 font-label text-label-lg cursor-pointer ${
               activeNav === 'menu' ? 'text-cream-gold' : 'text-on-secondary'
             }`}
           >
@@ -165,14 +165,26 @@ export const CustomerHeader: React.FC<CustomerHeaderProps> = ({
           <button
             type="button"
             onClick={() => {
+              onNavigate('menu', 'pizza');
+              onToggleMobileMenu();
+            }}
+            className={`text-left py-2 font-label text-label-lg cursor-pointer ${
+              activeNav === 'pizza' ? 'text-cream-gold' : 'text-on-secondary'
+            }`}
+          >
+            Pizza
+          </button>
+          <button
+            type="button"
+            onClick={() => {
               onOpenDeal();
               onToggleMobileMenu();
             }}
-            className={`text-left py-2 font-label text-label-lg ${
+            className={`text-left py-2 font-label text-label-lg cursor-pointer ${
               activeNav === 'deals' ? 'text-cream-gold' : 'text-on-secondary'
             }`}
           >
-            Zinger Deal No:1
+            Deals
           </button>
           <button
             type="button"
